@@ -3,7 +3,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-BIN_DIR="${HOME}/.local/bin"
+
+if [ "$(id -u)" -eq 0 ]; then
+	export HOME="${ROOT_HOME:-/root}"
+	BIN_DIR="/usr/local/bin"
+else
+	BIN_DIR="${HOME}/.local/bin"
+fi
 
 log()  { printf ':: %s\n' "$*"; }
 ok()   { printf '✓ %s\n' "$*"; }
@@ -39,7 +45,8 @@ ensure_7zz() {
 }
 
 stow_yazi() {
-	log "Stowing yazi config from $DOTFILES_DIR"
+	log "Stowing yazi config from $DOTFILES_DIR to $HOME"
+	mkdir -p "$HOME/.config/yazi"
 	stow --dir="$DOTFILES_DIR" --target="$HOME" --restow yazi
 	ok "Stowed yazi config (including vfs.toml)"
 }
